@@ -61,15 +61,22 @@ export const ImageGallery = ({
 
   const [highResLoadedFor, setHighResLoadedFor] = useState<string | null>(null);
 
+  const activeImageUrl = activeImage?.url;
   useEffect(() => {
-    if (!activeImage) return;
-    const highResUrl = replaceCloudinaryUploadTransform(activeImage.url, 'f_auto,q_auto,w_2400');
+    if (!activeImageUrl) return;
+    const highResUrl = replaceCloudinaryUploadTransform(activeImageUrl, 'f_auto,q_auto,w_2400');
     const img = new window.Image();
-    img.src = highResUrl;
+    // Let the visible responsive image load first while retaining the full-resolution zoom asset.
+    img.decoding = 'async';
+    img.setAttribute('fetchpriority', 'low');
     img.onload = () => {
-      setHighResLoadedFor(activeImage.url);
+      setHighResLoadedFor(activeImageUrl);
     };
-  }, [activeImage]);
+    img.src = highResUrl;
+    return () => {
+      img.onload = null;
+    };
+  }, [activeImageUrl]);
 
   const isHighResReady = activeImage && highResLoadedFor === activeImage.url;
   const activePointersRef = useRef(new Map<number, { clientX: number; clientY: number }>());

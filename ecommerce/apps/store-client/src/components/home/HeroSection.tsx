@@ -845,13 +845,18 @@ export const HeroSection = ({ banner, featuredItems, flashDealItems, formatCurre
     showcasePreloadedImageUrlsRef.current[nextImage.url] = true;
     const preloader = new window.Image();
     preloader.decoding = 'async';
+    preloader.setAttribute('fetchpriority', 'low');
+    if (nextImage.srcSet) {
+      preloader.sizes = (isMobilePerformanceMode ? MOBILE_SHOWCASE_IMAGE_SIZES : nextImage.sizes) ?? '';
+      preloader.srcset = nextImage.srcSet;
+    }
     preloader.src = nextImage.url;
 
     return () => {
       preloader.onload = null;
       preloader.onerror = null;
     };
-  }, [isShowcasePreviewActive, showcaseActiveImageIndex, showcasePreviewImages]);
+  }, [isMobilePerformanceMode, isShowcasePreviewActive, showcaseActiveImageIndex, showcasePreviewImages]);
 
   const safeShowcaseActiveImageIndex = showcasePreviewImages.length
     ? Math.min(showcaseActiveImageIndex, showcasePreviewImages.length - 1)

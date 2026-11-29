@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useEffect, useRef, useState, type ImgHTMLAttributes, type SyntheticEvent } from 'react';
 import { cn } from '@njstore/utils/cn';
-import { subscribeToMediaQueryChange } from '../../utils/mediaQuery';
+import { subscribeToSharedMediaQuery } from '../../utils/mediaQuery';
 
 export interface ProgressiveImageProps extends ImgHTMLAttributes<HTMLImageElement> {
   fetchPriority?: 'high' | 'low' | 'auto';
@@ -69,15 +69,8 @@ export const ProgressiveImage = forwardRef<HTMLImageElement, ProgressiveImagePro
   );
 
   useEffect(() => {
-    setIsLoaded((current) => (current ? false : current));
-  }, [src]);
-
-  useEffect(() => {
     const image = imageRef.current;
-
-    if (image?.complete && image.naturalWidth > 0) {
-      setIsLoaded((current) => (current ? current : true));
-    }
+    setIsLoaded(Boolean(image?.complete && image.naturalWidth > 0));
   }, [src]);
 
   useEffect(() => {
@@ -100,14 +93,14 @@ export const ProgressiveImage = forwardRef<HTMLImageElement, ProgressiveImagePro
     }
 
     const queries = [
-      window.matchMedia('(hover: none)'),
-      window.matchMedia('(pointer: coarse)'),
-      window.matchMedia('(prefers-reduced-motion: reduce)')
+      '(hover: none)',
+      '(pointer: coarse)',
+      '(prefers-reduced-motion: reduce)'
     ];
     const syncFilterPreference = (): void => {
       setReduceImageFilters(shouldReduceImageFilters());
     };
-    const unsubscribers = queries.map((query) => subscribeToMediaQueryChange(query, syncFilterPreference));
+    const unsubscribers = queries.map((query) => subscribeToSharedMediaQuery(query, syncFilterPreference));
 
     return () => {
       unsubscribers.forEach((unsubscribe) => unsubscribe());

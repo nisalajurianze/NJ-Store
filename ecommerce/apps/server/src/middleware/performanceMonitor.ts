@@ -9,6 +9,7 @@ const MAX_SAMPLES = 1000;
 const SLOW_REQUEST_THRESHOLD_MS = 1000;
 
 const samples: number[] = [];
+let requestsSinceSummary = 0;
 
 /**
  * Returns the value at the given percentile (0–100) from a sorted array.
@@ -71,7 +72,9 @@ export const performanceMonitor = (req: Request, res: Response, next: NextFuncti
     }
 
     // Log a percentile summary every 100 completed requests.
-    if (samples.length % 100 === 0) {
+    requestsSinceSummary += 1;
+    if (requestsSinceSummary >= 100) {
+      requestsSinceSummary = 0;
       const { p50, p90, p99, sampleCount } = getLatencyPercentiles();
       logger.info('perf.latency_percentiles', {
         p50Ms: p50,
