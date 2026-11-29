@@ -47,6 +47,26 @@ describe('ProgressiveImage', () => {
     expect(image).not.toHaveClass('blur-0');
   });
 
+  it('reveals cached images and resets the loading state when the source changes', () => {
+    mockTouchMatchMedia();
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    const naturalWidth = vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(800);
+    try {
+      const { rerender } = render(<ProgressiveImage src="https://example.com/first.jpg" alt="Product" />);
+      const image = screen.getByAltText('Product');
+      expect(image).toHaveClass('opacity-100');
+      complete.mockReturnValue(false);
+      naturalWidth.mockReturnValue(0);
+      rerender(<ProgressiveImage src="https://example.com/second.jpg" alt="Product" />);
+      expect(image).toHaveClass('opacity-0');
+      fireEvent.load(image);
+      expect(image).toHaveClass('opacity-100');
+    } finally {
+      complete.mockRestore();
+      naturalWidth.mockRestore();
+    }
+  });
+
   it('sets fetchpriority imperatively without passing an unknown React prop', () => {
     render(<ProgressiveImage src="https://example.com/hero.jpg" alt="Hero product" fetchPriority="high" />);
 
