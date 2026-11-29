@@ -562,7 +562,14 @@ const ProductCardComponent = ({
     preloadedImageUrlsRef.current[nextPreviewImage.url] = true;
     const preloader = new window.Image();
     preloader.decoding = 'async';
-    preloader.src = nextPreviewImage.url;
+    preloader.setAttribute('fetchpriority', 'low');
+    // Match the rendered responsive image so warming the preview does not also download the original asset.
+    const previewSrcSet = nextPreviewImage.srcSet || buildCloudinaryImageSrcSet(nextPreviewImage.url, [400, 600, 800], 'f_auto,q_auto,c_fit');
+    if (previewSrcSet) {
+      preloader.sizes = nextPreviewImage.sizes ?? '(max-width: 767px) 46vw, (min-width: 1280px) 22vw, 44vw';
+      preloader.srcset = previewSrcSet;
+    }
+    preloader.src = replaceCloudinaryUploadTransform(nextPreviewImage.url, 'f_auto,q_auto,w_800,c_fit');
 
     return () => {
       preloader.onload = null;
