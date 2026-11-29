@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { subscribeToMediaQueryChange } from '../utils/mediaQuery';
+import { subscribeToSharedMediaQuery } from '../utils/mediaQuery';
 
 export const shouldUseFastMotionPreference = (): boolean => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -33,15 +33,15 @@ export const useFastMotionPreference = (): boolean => {
     }
 
     const queries = [
-      window.matchMedia('(max-width: 767px)'),
-      window.matchMedia('(pointer: coarse)'),
-      window.matchMedia('(hover: none)'),
-      window.matchMedia('(prefers-reduced-motion: reduce)')
+      '(max-width: 767px)',
+      '(pointer: coarse)',
+      '(hover: none)',
+      '(prefers-reduced-motion: reduce)'
     ];
     const syncFastMotion = (): void => {
       setIsFastMotion(shouldUseFastMotionPreference());
     };
-    const unsubscribers = queries.map((query) => subscribeToMediaQueryChange(query, syncFastMotion));
+    const unsubscribers = queries.map((query) => subscribeToSharedMediaQuery(query, syncFastMotion));
 
     return () => {
       unsubscribers.forEach((unsubscribe) => unsubscribe());
